@@ -1,0 +1,82 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - .:/var/www/html
+      - uploads:/var/www/html/public/assets/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=hamrobio
+      - DB_USER=hamrobio
+      - DB_PASS=secret
+    networks:
+      - hamrobio
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - uploads:/var/www/html/public/assets/uploads
+    depends_on:
+      - php
+    networks:
+      - hamrobio
+
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootsecret
+      MYSQL_DATABASE: hamrobio
+      MYSQL_USER: hamrobio
+      MYSQL_PASSWORD: secret
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootsecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - hamrobio
+
+  cron:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_NAME=hamrobio
+      - DB_USER=hamrobio
+      - DB_PASS=secret
+    entrypoint: /bin/sh
+    command: >
+      -c "echo '0 * * * * php /var/www/html/docker/cron/escalate.php >> /var/log/cron.log 2>&1' | crontab - && crond -f -l 2"
+    networks:
+      - hamrobio
+
+volumes:
+  mysql-data:
+  uploads:
+
+networks:
+  hamrobio:
+    driver: bridge
