@@ -2,7 +2,7 @@
 
 -- Admin user (password: admin123)
 INSERT INTO users (username, email, password_hash, full_name, role) VALUES
-('admin', 'admin@hamrobio.com', '$2y$12$LJ3m4ys3Gj.1x1X5YQ8Q8eF3Q0g8fZ7k2v1n9mP4xR6wT5uYhS3Wy', 'Site Admin', 'admin');
+('admin', 'admin@hamrobio.com', '$2y$12$iUN1BzlGg8KinCvI96JBMOTKDde5dbHdMO312oOymlU4/c6dyJbmG', 'Site Admin', 'admin');
 
 -- Demo users (password: password123)
 INSERT INTO users (username, email, password_hash, full_name, role) VALUES

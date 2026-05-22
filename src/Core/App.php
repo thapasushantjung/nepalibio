@@ -61,8 +61,8 @@ class App
         if ($domain && $domain !== 'localhost') {
             $domain = '.' . ltrim($domain, '.');
         } elseif ($domain === 'localhost') {
-            // For local development wildcard support
-            $domain = '.localhost';
+            // For local development wildcard support, avoid using .localhost
+            $domain = '';
         }
 
         $this->session = new Session($this->config['session_lifetime'] ?? 7200, $domain);
